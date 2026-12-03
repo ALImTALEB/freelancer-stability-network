@@ -1,0 +1,4 @@
+# Informational observations remain in the full report; all other alerts keep the default WARN gate.
+10049	INFO	(Non-Storable Content: expected for private/dynamic responses)
+10109	INFO	(Modern Web Application: architecture observation)
+10055	FAIL	(Content Security Policy: security findings block the build)

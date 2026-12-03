@@ -22,7 +22,8 @@ jobs:
         run: |
           mkdir -p reports
           chmod 777 reports
-          docker run --rm --network host -v "$PWD/reports:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:3100 -m 1 -r zap.html
+          cp .zap/rules.tsv reports/zap-rules.tsv
+          docker run --rm --network host -v "$PWD/reports:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t http://127.0.0.1:3100 -m 1 -c /zap/wrk/zap-rules.tsv -r zap.html -J zap.json
       - uses: actions/upload-artifact@v6
         if: always()
         with:
