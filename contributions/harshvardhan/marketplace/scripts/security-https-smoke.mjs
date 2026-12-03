@@ -14,7 +14,9 @@ assert.equal(account.status,201);const cookie=account.headers.get('set-cookie')|
 assert.ok(cookie.includes('; Secure'),'Secure cookie required');assert.ok(cookie.includes('; HttpOnly'),'HttpOnly cookie required');assert.ok(cookie.includes('; SameSite=Lax'),'SameSite cookie required');assert.ok(!/; Domain=/i.test(cookie));
 const session=cookie.split(';')[0];assert.equal((await fetch(base+'/api/auth/me',{headers:{Cookie:session}})).status,200);
 const rejected=await fetch(base+'/api/jobs',{method:'POST',headers:{...headers,Origin:'https://untrusted.example',Cookie:session},body:'{}'});assert.equal(rejected.status,403);
-await fetch(base+'/api/auth/logout',{method:'POST',headers:{...headers,Cookie:session},body:'{}'});
+const csrfResponse=await fetch(base+'/api/csrf',{headers:{Cookie:session}});assert.equal(csrfResponse.status,200);
+const {csrfToken}=await csrfResponse.json();
+const logout=await fetch(base+'/api/auth/logout',{method:'POST',headers:{...headers,Cookie:session+'; csrf='+csrfToken,'X-CSRF-Token':csrfToken},body:'{}'});assert.equal(logout.status,204);
 assert.equal((await fetch(base+'/api/auth/me',{headers:{Cookie:session}})).status,401);
 const result={target:base,tlsCertificateVerifiedWithExplicitTestCA:true,httpsStatus:home.status,productionCookieSecure:true,httpOnly:true,sameSiteLax:true,hostOnly:true,strictCSP:true,staticNoSniff:true,hsts:true,serverVersionHidden:true,untrustedOriginRejected:true,logoutRevokesSession:true};
 console.log(JSON.stringify(result,null,2));

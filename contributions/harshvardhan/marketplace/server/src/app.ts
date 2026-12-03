@@ -6,7 +6,12 @@ import express, {
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 import { rateLimit } from "express-rate-limit";
-import { randomBytes, randomUUID } from "node:crypto";
+import {
+  createHmac,
+  randomBytes,
+  randomUUID,
+  timingSafeEqual,
+} from "node:crypto";
 import { z } from "zod";
 import { HttpError } from "./errors.js";
 import {
@@ -139,6 +144,34 @@ export function createApp(
       return next(new HttpError(403, "Request origin is not allowed"));
     next();
   });
+  // A per-process secret binds tokens to the opaque browser session. The token
+  // endpoint refreshes them after a restart without changing the login session.
+  const csrfSecret = randomBytes(32);
+  function csrfToken(sessionToken: string) {
+    return createHmac("sha256", csrfSecret).update(sessionToken).digest("hex");
+  }
+  app.use((req, res, next) => {
+    const sessionToken =
+      typeof req.cookies.session === "string" ? req.cookies.session : "";
+    if (req.method === "GET" && req.path === "/api/csrf") {
+      const token = csrfToken(sessionToken || "anonymous");
+      res.cookie("csrf", token, cookie);
+      res.set("Cache-Control", "no-store").json({ csrfToken: token });
+      return;
+    }
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method) && sessionToken) {
+      const token = req.get("X-CSRF-Token") || "";
+      const cookieToken = req.cookies.csrf;
+      const expected = csrfToken(sessionToken);
+      if (
+        !/^[a-f0-9]{64}$/.test(token) ||
+        token !== cookieToken ||
+        !timingSafeEqual(Buffer.from(token), Buffer.from(expected))
+      )
+        return next(new HttpError(403, "CSRF token is missing or invalid"));
+    }
+    next();
+  });
   const auth = async (req: Request, res: Response, next: NextFunction) => {
     const token = req.cookies.session;
     if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token))
@@ -178,6 +211,7 @@ export function createApp(
       [digest(token), userId],
     );
     res.cookie("session", token, { ...cookie, maxAge: 7 * 24 * 3600 * 1000 });
+    res.cookie("csrf", csrfToken(token), cookie);
   }
   app.get("/api/health", async (_req, res) => {
     await db.query("SELECT 1");
@@ -242,6 +276,7 @@ export function createApp(
       await db.query("DELETE FROM sessions WHERE token_hash=$1", [
         digest(req.cookies.session),
       ]);
+    res.clearCookie("csrf", cookie);
     res.clearCookie("session", cookie).status(204).end();
   });
   app.get("/api/auth/me", auth, (_req, res) => res.json(res.locals.user));
@@ -464,11 +499,9 @@ export function createApp(
         return;
       }
       if ((error as { code?: string }).code === "23503") {
-        res
-          .status(409)
-          .json({
-            error: "This resource has related records and must be retained",
-          });
+        res.status(409).json({
+          error: "This resource has related records and must be retained",
+        });
         return;
       }
       console.error("API request failed");

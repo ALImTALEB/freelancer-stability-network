@@ -35,3 +35,7 @@ See marketplace/docs for the implementation and earlier verification evidence.
 The active contribution workflow is at the repository root:
 .github/workflows/harshvardhan-marketplace.yml.
 Workflow files inside the snapshot are retained as reference material.
+
+
+## Follow-up security hardening
+The contribution adds session-bound CSRF token validation alongside Origin checks, updates the browser client and HTTPS probe, and includes a dedicated CSRF regression test. The root Dockerfile updates Debian packages and removes npm/corepack from the runtime image because startup uses node directly. The root build excludes the independent contribution snapshot. The updated container scan and CodeQL results must be checked on the pull request after this change.

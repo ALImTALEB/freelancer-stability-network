@@ -9,3 +9,7 @@
 test-results
 playwright-report
 *.log
+
+# Independent contribution snapshots are built from their own directories.
+contributions
+.local

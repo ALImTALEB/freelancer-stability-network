@@ -57,3 +57,8 @@ All routes below require a session except the Stripe webhook. Browser POSTs requ
 | POST /api/admin/jobs/:id/moderate | Administrator; `{hidden:boolean}`; audit recorded |
 
 Additional lifecycle rules: new jobs start open; in-progress status requires hiring. Assigned projects cannot be edited/deleted. Projects with conversations cannot be deleted. An unassigned project may be closed/reopened by its owner. Explicit completion of an assigned project sets closed + completedAt and enables reviews; simply closing an unassigned posting never does. Hidden projects are excluded from browsing/applications/recommendations. Role and owner IDs are never accepted in project/profile edits.
+
+
+## Session-bound CSRF tokens
+
+GET /api/csrf returns { csrfToken } and sets an HttpOnly csrf cookie. For mutations made with a session cookie, send the X-CSRF-Token header and retain both cookies. The server checks the header against the cookie and an HMAC bound to the current opaque session. Missing, forged and cross-session values are rejected. Fetch a fresh token after login or a server restart; the browser API helper does this before mutations. Anonymous login/registration remain subject to strict Origin validation. Stripe webhooks are outside cookie-based CSRF middleware and require Stripe signature verification.

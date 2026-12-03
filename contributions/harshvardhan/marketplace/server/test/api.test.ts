@@ -1,3 +1,4 @@
+import { csrfAgent } from "./fixtures/csrf-agent.js";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
@@ -128,9 +129,9 @@ const job = {
   status: "open",
 };
 test("Week 1 auth, validation, profile privacy, ownership and marketplace lifecycle", async () => {
-  const client = request.agent(app),
-    other = request.agent(app),
-    freelancer = request.agent(app);
+  const client = csrfAgent(app),
+    other = csrfAgent(app),
+    freelancer = csrfAgent(app);
   await client
     .post("/api/auth/register")
     .set("Origin", origin)
@@ -335,7 +336,7 @@ test("accounts and jobs survive closing and reopening the database", async () =>
   const dir = await mkdtemp(join(process.cwd(), "data", "test-"));
   let persistent = await openDatabase(join(dir, "postgres"));
   try {
-    const first = request.agent(createApp(persistent));
+    const first = csrfAgent(createApp(persistent));
     await first
       .post("/api/auth/register")
       .set("Origin", origin)
@@ -353,7 +354,7 @@ test("accounts and jobs survive closing and reopening the database", async () =>
       .expect(201);
     await persistent.close();
     persistent = await openDatabase(join(dir, "postgres"));
-    const second = request.agent(createApp(persistent));
+    const second = csrfAgent(createApp(persistent));
     await second
       .post("/api/auth/login")
       .set("Origin", origin)

@@ -1,3 +1,4 @@
+import { csrfAgent } from "./fixtures/csrf-agent.js";
 import { test, before, after } from "node:test";
 import assert from "node:assert/strict";
 import request from "supertest";
@@ -54,7 +55,7 @@ test("marketplace lifecycle enforces participant privacy, hiring, completion, pa
     rateLimit: 200,
   });
   async function register(role: string, name: string) {
-    const agent = request.agent(app);
+    const agent = csrfAgent(app);
     const r = await agent
       .post("/api/auth/register")
       .set("Origin", origin)
@@ -323,7 +324,7 @@ test("marketplace lifecycle enforces participant privacy, hiring, completion, pa
     .send({ jobId, reason: "This is a test moderation report." })
     .expect(201);
   const adminApp = createApp(db, { adminUserIds: [client.id] });
-  const admin = request.agent(adminApp);
+  const admin = csrfAgent(adminApp);
   await admin
     .post("/api/auth/login")
     .set("Origin", origin)
@@ -336,7 +337,7 @@ test("marketplace lifecycle enforces participant privacy, hiring, completion, pa
     .send({ hidden: true })
     .expect(200);
   const missingStripe = createApp(db);
-  const noStripe = request.agent(missingStripe);
+  const noStripe = csrfAgent(missingStripe);
   await noStripe
     .post("/api/auth/login")
     .set("Origin", origin)

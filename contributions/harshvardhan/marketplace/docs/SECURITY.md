@@ -32,3 +32,10 @@ No public deployment, branch protection, external CodeQL/CI success, external DA
 ## Reporting a problem
 
 Do not post credentials or private data in public issues. Report a minimal reproduction privately to the project owners. Revoke any exposed keys immediately. Back up existing data before a recovery action and keep access restricted.
+
+
+## December 2026 CSRF hardening
+
+Cookie-authenticated mutations now require a session-bound HMAC CSRF token in a custom header, in addition to the existing exact Origin allowlist. The token is compared with an HttpOnly cookie and the expected session-derived value. A per-process random secret signs the tokens; GET /api/csrf refreshes them after a restart. Login rotates the session and token, and logout clears both cookies. The endpoint does not enable cross-origin reads. Browser calls fetch tokens automatically. Tests exercise missing, forged, cross-session and pre-login token rejection, legitimate use and signed webhook routing.
+
+The initial CodeQL finding did not recognize the custom Origin middleware. Token validation adds an explicit additional control; no rule is disabled or alert suppressed. Hosted CodeQL still needs to confirm the updated analysis.

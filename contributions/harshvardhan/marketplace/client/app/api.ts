@@ -3,9 +3,21 @@ export async function api<T>(
   method = "GET",
   body?: unknown,
 ): Promise<T> {
+  const headers: Record<string, string> = body
+    ? { "Content-Type": "application/json" }
+    : {};
+  if (!["GET", "HEAD", "OPTIONS"].includes(method.toUpperCase())) {
+    const tokenResponse = await fetch("/api/csrf", { cache: "no-store" });
+    if (!tokenResponse.ok)
+      throw new Error(
+        "Unable to verify request. Please refresh and try again.",
+      );
+    const { csrfToken } = await tokenResponse.json();
+    headers["X-CSRF-Token"] = csrfToken;
+  }
   const r = await fetch("/api" + path, {
     method,
-    headers: body ? { "Content-Type": "application/json" } : undefined,
+    headers,
     body: body ? JSON.stringify(body) : undefined,
   });
   if (!r.ok) {
