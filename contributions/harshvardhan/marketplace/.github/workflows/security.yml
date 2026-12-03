@@ -1,0 +1,74 @@
+name: Security and containers
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Scan source for secrets (redacted output)
+        run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.24.3@sha256:e1b35e12a8c6fa8901f060459cfb6b2fc4c484d3afbe3b029733a3bbfab07055 detect --source=/repo --no-git --redact --exit-code=1
+  containers:
+    runs-on: ubuntu-latest
+    env:
+      APP_ORIGIN: https://localhost
+      RUNTIME_ENV: production
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Generate isolated local TLS certificates
+        run: |
+          node scripts/create-local-tls.mjs
+          echo "APP_UID=$(id -u)" >> "$GITHUB_ENV"
+          echo "APP_GID=$(id -g)" >> "$GITHUB_ENV"
+      - name: Build isolated HTTPS test environment
+        run: docker compose --profile https build
+      - name: Scan API image (including unfixed High/Critical)
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          image-ref: freelancer-stability-network-api
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-api.json
+          exit-code: '1'
+      - name: Scan web image (including unfixed High/Critical)
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          image-ref: freelancer-stability-network-web
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-web.json
+          exit-code: '1'
+      - name: Scan HTTPS gateway image
+        uses: aquasecurity/trivy-action@915b19bbe73b92a6cf82a1bc12b087c9a19a5fe2 # v0.28.0
+        with:
+          image-ref: freelancer-stability-network-gateway
+          severity: HIGH,CRITICAL
+          format: json
+          output: trivy-gateway.json
+          exit-code: '1'
+      - name: Start production-cookie test environment
+        run: docker compose --profile https up -d --wait
+      - name: Verify trusted test TLS and production cookie/browser controls
+        run: |
+          NODE_EXTRA_CA_CERTS="$PWD/.local/certs/ca.crt" node scripts/security-https-smoke.mjs > https-verification.json
+      - name: DAST baseline over HTTPS
+        run: |
+          mkdir -p zap-reports
+          chmod 777 zap-reports
+          docker run --rm --network host -v "$PWD/zap-reports:/zap/wrk:rw" -t ghcr.io/zaproxy/zaproxy:stable zap-baseline.py -t https://localhost -m 1 -I -r zap-report.html -J zap-report.json -z "-config connection.sslAcceptAllCerts=true"
+      - name: Gate all Medium/High alerts and required browser protections
+        run: node scripts/check-zap-report.mjs zap-reports/zap-report.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        if: always()
+        with:
+          name: security-reports
+          path: |
+            zap-reports/
+            trivy-*.json
+            https-verification.json
+      - if: always()
+        run: docker compose --profile https down

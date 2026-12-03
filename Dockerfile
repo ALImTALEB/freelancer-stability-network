@@ -10,6 +10,12 @@ RUN npm run build
 RUN npm prune --omit=dev --ignore-scripts && npm --prefix server prune --omit=dev && npm --prefix client prune --omit=dev
 
 FROM node:24-bookworm-slim
+# Refresh installed Debian packages and omit build-only global package managers.
+# Runtime startup uses node directly; npm/corepack and their tar copies are unnecessary.
+RUN apt-get update \
+ && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+ && rm -rf /var/lib/apt/lists/* /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+ && rm -f /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
 WORKDIR /app
 ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=4100 DATABASE_PATH=/app/server/data/snapshots
 COPY --from=build --chown=node:node /app /app

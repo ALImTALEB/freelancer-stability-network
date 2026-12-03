@@ -1,0 +1,3 @@
+/fsn-final-api-1 user=1000:1000 readOnly=true caps=["ALL"] security=["no-new-privileges:true"]
+/fsn-final-web-1 user=1000:1000 readOnly=true caps=["ALL"] security=["no-new-privileges:true"]
+/fsn-final-gateway-1 user=1000:1000 readOnly=true caps=["ALL"] security=["no-new-privileges:true"]

@@ -1,0 +1,118 @@
+
+> check
+> npm run typecheck && npm test && npm run build
+
+
+> typecheck
+> npm --prefix server run typecheck && npm --prefix client run typecheck
+
+
+> typecheck
+> tsc --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+
+> typecheck
+> tsc --noEmit
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+
+> test
+> npm --prefix server test
+
+
+> test
+> tsx --test test/*.test.ts
+
+✔ snapshot store prevents a second writer and preserves corrupted files (6713.524313ms)
+✔ acknowledged writes survive forced process termination (16517.987908ms)
+✔ origin protection accepts only the configured development port and loopback alias (45.025888ms)
+✔ Week 1 auth, validation, profile privacy, ownership and marketplace lifecycle (388.790601ms)
+✔ auth attempts are rate limited (4.62825ms)
+✔ accounts and jobs survive closing and reopening the database (6476.2263ms)
+✔ matching normalizes case, whitespace and duplicate skills, including empty input (3039.244033ms)
+✔ marketplace lifecycle enforces participant privacy, hiring, completion, payments and reviews (535.526105ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 35063.146103
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+
+> build
+> npm --prefix server run build && npm --prefix client run build
+
+
+> build
+> tsc
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+
+> build
+> next build
+
+▲ Next.js 16.4.5 (Turbopack)
+✓ Running next.config.ts took 86ms
+
+  Creating an optimized production build ...
+✓ Compiled successfully in 2.6s
+  Running TypeScript ...
+  Finished TypeScript in 550ms ...
+  Collecting page data using 2 workers ...
+  Generating static pages using 2 workers (0/1) ...
+✓ Generating static pages using 2 workers (1/1) in 70ms
+  Finalizing page optimization ...
+
+Route (app)
+┌ ƒ /
+└ ƒ /_not-found
+
+
+ƒ Proxy (Middleware)
+
+ƒ  (Dynamic)  server-rendered on demand
+
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
+npm notice
+npm notice New major version of npm available! 11.9.0 -> 12.2.2
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.2
+npm notice To update run: npm install -g npm@12.2.2
+npm notice
