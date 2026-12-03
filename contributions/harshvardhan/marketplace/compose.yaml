@@ -1,0 +1,85 @@
+services:
+  api:
+    image: freelancer-stability-network-api
+    build:
+      context: .
+      target: api
+    environment:
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1},api,web,gateway
+      NODE_ENV: ${RUNTIME_ENV:-development}
+      APP_ORIGIN: ${APP_ORIGIN:-http://localhost:3100}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      ADMIN_USER_IDS: ${ADMIN_USER_IDS:-}
+    volumes:
+      - database:/app/data
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    mem_limit: 1g
+    cpus: 1.0
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:4100/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 4
+  web:
+    image: freelancer-stability-network-web
+    build:
+      context: .
+      target: web
+      args:
+        API_URL: http://api:4100
+    environment:
+      NO_PROXY: ${NO_PROXY:-localhost,127.0.0.1},api,web,gateway
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:3100:3100'
+    read_only: true
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    init: true
+    restart: unless-stopped
+    mem_limit: 1g
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3100').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 20s
+      timeout: 5s
+      start_period: 30s
+      retries: 3
+  gateway:
+    build:
+      context: .
+      target: gateway
+    image: freelancer-stability-network-gateway
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    profiles: [https]
+    ports: ['80:8080', '443:8443']
+    user: "${APP_UID:-1000}:${APP_GID:-1000}"
+    volumes:
+      - ./.local/certs:/etc/nginx/certs:ro
+    depends_on:
+      web:
+        condition: service_healthy
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    restart: unless-stopped
+    healthcheck:
+      test: [CMD, nginx, -t]
+      interval: 20s
+      timeout: 5s
+      start_period: 10s
+      retries: 3
+volumes:
+  database:

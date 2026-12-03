@@ -1,0 +1,15 @@
+{
+  "target": "https://localhost",
+  "tlsCertificateVerifiedWithExplicitTestCA": true,
+  "httpsStatus": 200,
+  "productionCookieSecure": true,
+  "httpOnly": true,
+  "sameSiteLax": true,
+  "hostOnly": true,
+  "strictCSP": true,
+  "staticNoSniff": true,
+  "hsts": true,
+  "serverVersionHidden": true,
+  "untrustedOriginRejected": true,
+  "logoutRevokesSession": true
+}
