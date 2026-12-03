@@ -28,6 +28,8 @@ export async function openDatabase(path?: string) {
     try {
       release = await lockfile.lock(path, {
         realpath: false,
+        // Keep the writer lock inside the writable persistent volume.
+        lockfilePath: join(path, ".writer.lock"),
         stale: 10000,
         update: 2000,
         retries: 0,

@@ -63,3 +63,10 @@ References:
 - Docker engine was unavailable despite startup attempts; image build, Trivy and ZAP execution remain unverified. CodeQL and hosted security workflows have not been run for these local changes.
 - Hosted deployment was explicitly deferred by the user.
 - Test databases were isolated from existing user data.
+
+
+### Read-only container storage
+
+The database writer lock lives inside the snapshot directory as `.writer.lock`, so it is writable and shared by all processes using that volume. The snapshot files and volume mount are unchanged. Stop all app processes before upgrading from the older sibling-lock implementation; do not mix old and new versions against one store. Never remove an active lock to bypass concurrent-writer protection. The production launcher preserves a failed child's exit code, and CI records container logs on failures.
+
+The root frontend also sends MIME, framing, referrer, permissions and cross-origin headers. Document responses use a nonce-based CSP and dynamic rendering. The production launcher runs Next with NODE_ENV=production independently of the local API cookie setting. Checkout/onboarding use full-page Stripe navigation, not embedded frames. Verify root browser regression and the fresh DAST report after changing these policies.

@@ -14,13 +14,19 @@ const children = [
       "--port",
       "3100",
     ],
-    { cwd: new URL("../client/", import.meta.url), stdio: "inherit" },
+    {
+      cwd: new URL("../client/", import.meta.url),
+      stdio: "inherit",
+      // next start is a production frontend even for the local HTTP API demo.
+      env: { ...process.env, NODE_ENV: "production" },
+    },
   ),
 ];
 let stopping = false;
 function stop(code) {
   if (stopping) return;
   stopping = true;
+  process.exitCode = code;
   for (const c of children) c.kill("SIGTERM");
   setTimeout(() => process.exit(code), 8000).unref();
 }
